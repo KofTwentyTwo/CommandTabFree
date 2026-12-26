@@ -1,10 +1,29 @@
-# macOS development
-- Don't use xcode directly to develop
-- Use pure swift 5.8 code to make the app. No interface builder. No SwiftUI.
-- Aim for compact code. Within methods, don't have groups of statements separated with newlines. No inline comments for simple code. Instead, split statements into sub-methods.
-- Use guard closes as much as possible to separate the happy-path under them
-- Organize source files into folders. Folders should group files that change together, at the same pace (e.g. one feature)
-- Favor low latency and responsiveness. Reuse objects, avoid wasting memory or I/O.
+# CommandTabFree
 
-# Workflow
-- Copy commands from ai/build.sh and run them, to confirm compilation works after you're done with implementing a change
+Level: Installed by others
+
+Read [AGENTS.project.md](AGENTS.project.md) before starting. The project rules there apply to every agent.
+
+Use `KofTwentyTwo/standards` on `main` at `~/.local/share/standards`. For a fresh copy, run `git clone --depth 1 --branch main git@git.kof22.com:KofTwentyTwo/standards.git ../kof-standards` in bash.
+Read `CORE.md`, `practice/agents.md`, `code/README.md` and `practice/changes.md`. For the files you change, see `code/python.md`, `code/shell.md`, `code/swift.md`, `code/typescript.md`.
+
+## Commands
+
+On macOS, run the build commands printed by the second line.
+
+```bash
+npm ci && npm run format:check
+cat ai/build.sh
+```
+
+## Map
+
+`src/` holds the macOS switcher. `scripts/` handles generation and release tasks.
+
+## Traps
+
+Preserve signing and bundle identities so existing keychain items stay accessible. Keep notarization separate from builds.
+
+## Differences
+
+The forge names `master` as the default branch. Use it as the base for new work unless the project specifies a different target.
