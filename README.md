@@ -60,3 +60,10 @@ deliberately not conveyed; GPL-3.0 does not require these to be distributed.
 CommandTabFree is a free, GPL-3.0 fork of <a href="https://github.com/lwouis/alt-tab-macos">AltTab</a> by Louis Pontoise.
 
 </div>
+
+## Apple signing
+
+Build and test on Grogu. Use team `UC9R3P8ZUU` for approved releases there.
+Verify the previous installation, keychain access and Sparkle updates before release.
+Use the protected job’s temporary `APPLE_NOTARY_PROFILE` for notarization.
+Follow the [signer migration plan](docs/signer-migration.md) before distribution.

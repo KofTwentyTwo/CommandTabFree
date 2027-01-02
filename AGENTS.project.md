@@ -12,3 +12,8 @@
 # License / Keychain invariant
 - The app's Developer ID, TeamID, and bundle ID must remain stable across builds. Keychain items are tied to the code signature; changing any of these orphans every user's stored license key and forces mass re-activation. If a rotation is unavoidable, plan a migration first (e.g., a backup-restore handler, or `kSecAttrAccessGroup` with a stable group identifier).
 - Do not introduce legacy `SecKeychain*` API or `kSecAccessControl` (biometric/PIN gating) into license code — both can trigger Keychain password prompts, which is bad UX for license activation.
+
+James authorized one team change to UC9R3P8ZUU. Follow the
+[signer migration plan](docs/signer-migration.md) before shipping. Preserve the
+bundle ID and Sparkle key. Build and test only on Grogu. Use the protected job
+there for approved signing, notarization and delivery.

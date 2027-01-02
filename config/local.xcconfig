@@ -40,13 +40,13 @@ DOMAIN = koftwentytwo.github.io/CommandTabFree
 API_DOMAIN = fork.invalid/api
 
 // --- Code signing (overrides release.xcconfig :5) ---
-// Fork Developer ID — signed, notarizable builds (PLAN §3.3 / §4.6). Set 2026-06-16.
-// The vendored Sparkle helpers (vendor/Sparkle/Helpers/*) are re-signed under this SAME
-// identity (a committed change) — required or notarization rejects the nested code.
+// The protected release on Grogu signs the fork and its nested helpers.
+// The copy phase signs the embedded helpers before sealing the framework.
+// Never commit private signing material or modify the vendored originals.
 // Manual style + TEAM_ID so the headless CI runner signs without an Xcode-managed account.
-CODE_SIGN_IDENTITY = Developer ID Application: James Maes (2X834TJ5MA)
+CODE_SIGN_IDENTITY = Developer ID Application: James Maes (UC9R3P8ZUU)
 CODE_SIGN_STYLE = Manual
-TEAM_ID = 2X834TJ5MA
+TEAM_ID = UC9R3P8ZUU
 
 // --- Telemetry off (overrides base.xcconfig; AppCenter no-ops on empty secret) ---
 // Intentionally empty: telemetry is disabled (reinforced by Edit 3, §2).
