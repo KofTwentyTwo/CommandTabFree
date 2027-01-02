@@ -3,7 +3,7 @@
 # build phase via $(SRCROOT)/scripts/copy_sparkle_helpers.sh.
 #
 # Runs after Xcode's Embed Frameworks phase, before Xcode's final code-signing of AltTab.app:
-#   1. Copy Sparkle's prebuilt Updater.app + Autoupdate (already Developer ID-signed at
+#   1. Copy Sparkle's prebuilt Updater.app + Autoupdate (signed at
 #      vendor time by vendor/scripts/update_sparkle.sh) into Sparkle.framework/Versions/A/,
 #      AND add the top-level Sparkle.framework/Autoupdate and /Updater.app symlinks. Sparkle's
 #      installer locates these via `-[NSBundle URLForAuxiliaryExecutable:]` which only walks the
@@ -96,14 +96,17 @@ for plist in "$SPARKLE_VERSIONED/Resources/Info.plist" "$SPARKLE_PKG/Resources/I
     [ -f "$plist" ] && plutil -replace CFBundleIdentifier -string "org.sparkle-project.Sparkle" "$plist"
 done
 
-# Re-seal Sparkle.framework so its _CodeSignature/CodeResources reflects our CFBundleIdentifier
-# rewrite + the helper/resource copies above. We don't have to sign Updater.app / Autoupdate —
-# those are pre-signed with the maintainer's Developer ID at vendor time (see
-# vendor/scripts/update_sparkle.sh) and their seals deeper than --deep walks, so Xcode's final
-# pass on AltTab.app never touches them.
-# Why this can't be Xcode's --deep alone: Release adds --deep via release.xcconfig and Xcode does
-# re-seal Sparkle.framework, but Debug uses --timestamp=none without --deep, leaving the SPM
-# linker-signed adhoc seal in place — which then fails `codesign --verify --deep --strict`
-# because that seal references resources the framework no longer matches.
+# Sign only build products. The vendored helpers can carry the previous team.
 IDENT="${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}"
-codesign --force --sign "$IDENT" "$SPARKLE_FW"
+if [[ ${CONFIGURATION:-} == Release && ${CODE_SIGNING_ALLOWED:-YES} == YES && "$IDENT" != - ]]; then
+    [[ ${DEVELOPMENT_TEAM:-} == UC9R3P8ZUU && $(/usr/sbin/scutil --get LocalHostName) == Grogu ]] || {
+        echo "Release signing requires Grogu and team UC9R3P8ZUU" >&2
+        exit 1
+    }
+    for item in "$SPARKLE_VERSIONED/Autoupdate" "$SPARKLE_VERSIONED/Updater.app" "$SPARKLE_FW"; do
+        codesign --force --options runtime --timestamp --sign "$IDENT" "$item"
+    done
+else
+    # Debug and unsigned CI still need a consistent framework resource seal.
+    codesign --force --sign "$IDENT" "$SPARKLE_FW"
+fi
